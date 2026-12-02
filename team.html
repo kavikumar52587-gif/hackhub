@@ -34,68 +34,89 @@
       <option>Idea / Pitch</option>
       <option>Other</option>
     </select>
-    <input id="contact" placeholder="Contact / தொடர்பு (phone or email)">
-    <button onclick="addMember()">Add</button>
+    <input id="contact" placeholder="Contact / தொடர்பு">
+    <button id="addBtn">Add</button>
   </div>
 
   <div class="box">
-    <input id="search" placeholder="Search skills or name / தேடுங்கள்" oninput="render()">
+    <input id="search" placeholder="Search / தேடுங்கள்">
   </div>
 
-  <div id="list"></div>
+  <div id="list">Loading...</div>
 </main>
 
-<script>
-  var members = JSON.parse(localStorage.getItem("hackhubTeam") || "[]");
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-  function save(){
-    localStorage.setItem("hackhubTeam", JSON.stringify(members));
-  }
+  const firebaseConfig = {
+    apiKey: "AIzaSyDo0yXaa1OJOZsHpD-w-8TkJiESBRJgVLo",
+    authDomain: "hackhub-649de.firebaseapp.com",
+    projectId: "hackhub-649de",
+    storageBucket: "hackhub-649de.firebasestorage.app",
+    messagingSenderId: "537918260375",
+    appId: "1:537918260375:web:c9e63e2332f002362c15d2"
+  };
 
-  function addMember(){
-    var name = document.getElementById("name").value.trim();
-    var skills = document.getElementById("skills").value.trim();
-    var role = document.getElementById("role").value;
-    var contact = document.getElementById("contact").value.trim();
-    if(!name || !skills){
-      alert("Name and skills are required / பெயர், திறமை அவசியம்");
-      return;
-    }
-    members.push({name:name, skills:skills, role:role, contact:contact});
-    save();
-    document.getElementById("name").value = "";
-    document.getElementById("skills").value = "";
-    document.getElementById("contact").value = "";
-    render();
-  }
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const col = collection(db, "team");
 
-  function removeMember(i){
-    members.splice(i, 1);
-    save();
-    render();
-  }
+  let members = [];
 
   function esc(t){
-    var d = document.createElement("div");
+    const d = document.createElement("div");
     d.textContent = t;
     return d.innerHTML;
   }
 
   function render(){
-    var q = document.getElementById("search").value.toLowerCase();
-    var html = "";
-    members.forEach(function(m, i){
-      var text = (m.name + " " + m.skills + " " + m.role).toLowerCase();
+    const q = document.getElementById("search").value.toLowerCase();
+    let html = "";
+    members.forEach(m => {
+      const text = (m.name + " " + m.skills + " " + m.role).toLowerCase();
       if(text.indexOf(q) === -1) return;
       html += '<div class="box"><b>' + esc(m.name) + '</b> <span class="tag">' + esc(m.role) + '</span>' +
               '<p>Skills: ' + esc(m.skills) + '</p>' +
               '<p>Contact: ' + esc(m.contact || "-") + '</p>' +
-              '<button class="del" onclick="removeMember(' + i + ')">Delete</button></div>';
+              '<button class="del" data-id="' + m.id + '">Delete</button></div>';
     });
     document.getElementById("list").innerHTML = html || "<p>No members yet / இன்னும் யாரும் இல்லை</p>";
   }
 
-  render();
+  onSnapshot(query(col, orderBy("createdAt", "desc")), snap => {
+    members = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, err => {
+    document.getElementById("list").innerHTML = "<p>Error: " + esc(err.message) + "</p>";
+  });
+
+  document.getElementById("addBtn").onclick = async () => {
+    const name = document.getElementById("name").value.trim();
+    const skills = document.getElementById("skills").value.trim();
+    const role = document.getElementById("role").value;
+    const contact = document.getElementById("contact").value.trim();
+    if(!name || !skills){
+      alert("Name and skills are required / பெயர், திறமை அவசியம்");
+      return;
+    }
+    try{
+      await addDoc(col, { name, skills, role, contact, createdAt: serverTimestamp() });
+      document.getElementById("name").value = "";
+      document.getElementById("skills").value = "";
+      document.getElementById("contact").value = "";
+    }catch(e){
+      alert("Error: " + e.message);
+    }
+  };
+
+  document.getElementById("list").onclick = async (e) => {
+    const id = e.target.getAttribute("data-id");
+    if(id && confirm("Delete? / நீக்கவா?")) await deleteDoc(doc(db, "team", id));
+  };
+
+  document.getElementById("search").oninput = render;
 </script>
 </body>
 </html>
