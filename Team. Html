@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team Finder | HackHub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans Tamil', Arial, sans-serif; background: #f8fafc; color: #1a202c; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #1e3a8a; color: #fff; }
+    nav a { color: #fff; text-decoration: none; }
+    nav button { padding: 8px 14px; border: 0; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    main { max-width: 800px; margin: 24px auto; padding: 0 20px; }
+    form, .card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 16px; }
+    input { width: 100%; padding: 10px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+    .go { background: #7c3aed; color: #fff; border: 0; padding: 10px 18px; border-radius: 6px; cursor: pointer; }
+    .skill { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 2px 10px; border-radius: 20px; font-size: .85rem; margin: 2px; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html">← HackHub</a>
+    <button id="langBtn" onclick="toggleLang()">தமிழ்</button>
+  </nav>
+
+  <main>
+    <h2 id="h">Find your teammates</h2>
+
+    <form onsubmit="addMember(event)">
+      <label id="l1">Name</label>
+      <input id="name" required>
+      <label id="l2">Skills (comma separated)</label>
+      <input id="skills" placeholder="Python, UI design" required>
+      <label id="l3">Contact (phone or email)</label>
+      <input id="contact" required>
+      <button class="go" id="addBtn">Add me</button>
+    </form>
+
+    <input id="search" oninput="render()">
+    <div id="list"></div>
+  </main>
+
+  <script>
+    let lang = 'en';
+    const T = {
+      en: { h:'Find your teammates', l1:'Name', l2:'Skills (comma separated)', l3:'Contact (phone or email)',
+            add:'Add me', search:'Search by skill...', contact:'Contact', empty:'No members yet.', btn:'தமிழ்' },
+      ta: { h:'உங்கள் குழு உறுப்பினர்களைக் கண்டுபிடியுங்கள்', l1:'பெயர்', l2:'திறமைகள் (காற்புள்ளியால் பிரிக்கவும்)',
+            l3:'தொடர்பு (தொலைபேசி அல்லது மின்னஞ்சல்)', add:'என்னைச் சேர்', search:'திறமை மூலம் தேடுங்கள்...',
+            contact:'தொடர்பு', empty:'இன்னும் யாரும் இல்லை.', btn:'English' }
+    };
+    let members = JSON.parse(localStorage.getItem('members') || '[]');
+
+    function addMember(e) {
+      e.preventDefault();
+      members.push({
+        name: document.getElementById('name').value.trim(),
+        skills: document.getElementById('skills').value.split(',').map(s => s.trim()).filter(Boolean),
+        contact: document.getElementById('contact').value.trim()
+      });
+      localStorage.setItem('members', JSON.stringify(members));
+      e.target.reset();
+      render();
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const shown = members.filter(m => m.skills.join(' ').toLowerCase().includes(q));
+      document.getElementById('list').innerHTML = shown.length ? shown.map(m => `
+        <div class="card">
+          <h3>${esc(m.name)}</h3>
+          <div>${m.skills.map(s => `<span class="skill">${esc(s)}</span>`).join('')}</div>
+          <p>${T[lang].contact}: ${esc(m.contact)}</p>
+        </div>`).join('') : `<p>${T[lang].empty}</p>`;
+    }
+
+    function setText() {
+      const t = T[lang];
+      ['h','l1','l2','l3'].forEach(id => document.getElementById(id).textContent = t[id]);
+      document.getElementById('addBtn').textContent = t.add;
+      document.getElementById('search').placeholder = t.search;
+      document.getElementById('langBtn').textContent = t.btn;
+    }
+
+    function toggleLang() { lang = lang === 'en' ? 'ta' : 'en'; setText(); render(); }
+    setText(); render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HackHub</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Noto Sans Tamil', Arial, sans-serif; color: #1a202c; background: #f8fafc; }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: #1e3a8a; color: #fff; }
+    nav button { padding: 8px 14px; border: 0; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    header { text-align: center; padding: 70px 20px; color: #fff; background: linear-gradient(135deg, #1e3a8a, #7c3aed); }
+    header h1 { margin: 0 0 10px; font-size: 2.4rem; }
+    main { max-width: 950px; margin: 30px auto; padding: 0 20px; }
+    #search { width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .card h3 { margin-top: 0; }
+    .tag { display: inline-block; background: #e0e7ff; color: #3730a3; padding: 2px 10px; border-radius: 20px; font-size: .8rem; }
+    .reg { margin-top: 12px; padding: 10px 16px; background: #7c3aed; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+    footer { text-align: center; padding: 20px; margin-top: 40px; background: #1a202c; color: #fff; }
+  </style>
+</head>
+<body>
+  <nav>
+    <strong>HackHub</strong><a href="team.html" style="color:#fff">Team Finder</a>
+    <button id="langBtn" onclick="toggleLang()">தமிழ்</button>
+  </nav><a href="team.html" style="color:#fff">Team Finder</a>
+<a href="projects.html" style="color:#fff">Projects</a>
+
+  <header>
+    <h1 data-i18n="title">Find. Team up. Build.</h1>
+    <p data-i18n="subtitle">Discover hackathons and find your team.</p>
+  </header>
+
+  <main>
+    <input id="search" data-i18n-ph="search" placeholder="Search hackathons..." oninput="render()">
+    <div class="grid" id="list"></div>
+  </main>
+
+  <footer data-i18n="footer">Built for hackathons</footer>
+
+  <script>
+    let lang = 'en';
+    const text = {
+      en: { title: 'Find. Team up. Build.', subtitle: 'Discover hackathons and find your team.',
+            search: 'Search hackathons...', register: 'Register', prize: 'Prize', date: 'Date',
+            footer: 'Built for hackathons', btn: 'தமிழ்' },
+      ta: { title: 'கண்டுபிடி. இணை. உருவாக்கு.', subtitle: 'Hackathon-களைக் கண்டுபிடித்து உங்கள் குழுவைத் தேடுங்கள்.',
+            search: 'Hackathon தேடுங்கள்...', register: 'பதிவு செய்', prize: 'பரிசு', date: 'தேதி',
+            footer: 'Hackathon-க்காக உருவாக்கப்பட்டது', btn: 'English' }
+    };
+    const hackathons = [
+      { name: {en:'AI for Good', ta:'நன்மைக்கான AI'}, tag: 'AI', date: '15 Jan 2027', prize: '₹50,000' },
+      { name: {en:'Smart Farming Hack', ta:'ஸ்மார்ட் விவசாய Hack'}, tag: 'AgriTech', date: '02 Feb 2027', prize: '₹30,000' },
+      { name: {en:'Health Tech Sprint', ta:'சுகாதார தொழில்நுட்ப Sprint'}, tag: 'Health', date: '20 Feb 2027', prize: '₹40,000' },
+      { name: {en:'Campus Code Fest', ta:'கல்லூரி Code Fest'}, tag: 'Web', date: '10 Mar 2027', prize: '₹25,000' }
+    ];
+
+    function render() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const html = hackathons
+        .filter(h => (h.name.en + h.name.ta + h.tag).toLowerCase().includes(q))
+        .map(h => `
+          <div class="card">
+            <span class="tag">${h.tag}</span>
+            <h3>${h.name[lang]}</h3>
+            <p>${text[lang].date}: ${h.date}<br>${text[lang].prize}: ${h.prize}</p>
+            <button class="reg" onclick="alert('${text[lang].register}: ${h.name[lang]}')">${text[lang].register}</button>
+          </div>`).join('');
+      document.getElementById('list').innerHTML = html;
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'ta' : 'en';
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = text[lang][e.dataset.i18n]);
+      document.getElementById('search').placeholder = text[lang].search;
+      document.getElementById('langBtn').textContent = text[lang].btn;
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
