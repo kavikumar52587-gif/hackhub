@@ -102,7 +102,7 @@ onAuthStateChanged(auth, user => {
       html += '<div class="box"><b>' + esc(m.name) + '</b> <span class="tag">' + esc(m.role) + '</span>' +
               '<p>Skills: ' + esc(m.skills) + '</p>' +
               '<p>Contact: ' + esc(m.contact || "-") + '</p>' +
-              '<button class="del" data-id="' + m.id + '">Delete</button></div>';
+              '<button class="del" data-id="' + m.id + '">Delete</button>' : '') + '</div>';
     });
     document.getElementById("list").innerHTML = html || "<p>No members yet / இன்னும் யாரும் இல்லை</p>";
   }
@@ -124,7 +124,7 @@ onAuthStateChanged(auth, user => {
       return;
     }
     try{
-      await addDoc(col, { name, skills, role, contact, createdAt: serverTimestamp() });
+      await addDoc(col, { name, skills, role, contact, createdAt:await addDoc(col, { name, skills, role, contact, uid: currentUser.uid, createdAt: serverTimestamp() }); serverTimestamp() });
       document.getElementById("name").value = "";
       document.getElementById("skills").value = "";
       document.getElementById("contact").value = "";
