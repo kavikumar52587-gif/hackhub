@@ -52,8 +52,8 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot, query, orderBy, serverTimestamp }
-    from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+  import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
@@ -78,7 +78,9 @@ document.getElementById("logoutBtn").onclick = () => signOut(auth);
 onAuthStateChanged(auth, user => {
   currentUser = user;
   document.getElementById("userInfo").textContent = user ? "Hi, " + user.displayName : "Not logged in";
-  document.getElementById("loginBtn").style.display = user ? "none" : "inline-block";
+  document.getElementById("loginBtn").onclick = () =>
+  signInWithRedirect(auth, new GoogleAuthProvider());
+getRedirectResult(auth).catch(e => alert(e.message));
   document.getElementById("logoutBtn").style.display = user ? "inline-block" : "none";
   document.getElementById("formBox").style.display = user ? "block" : "none";
   render();
